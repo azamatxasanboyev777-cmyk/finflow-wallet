@@ -9,6 +9,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateViews";
+import LastWithdrawalCard from "../components/LastWithdrawalCard";
 import { ACCOUNT_TYPE_LABELS, formatMoney } from "../utils/format";
 
 export default function DashboardPage({
@@ -16,6 +17,7 @@ export default function DashboardPage({
   totalBalance,
   transactions,
   analytics,
+  lastWithdrawal,
   loading,
   error,
   onRetry,
@@ -89,6 +91,12 @@ export default function DashboardPage({
           <div className="stat-meta">Kirim minus chiqim</div>
         </div>
       </section>
+
+      <LastWithdrawalCard
+        lastWithdrawal={lastWithdrawal}
+        onEditTx={onEditTx}
+        onOpenNewTx={onOpenNewTx}
+      />
 
       <div className="section-header">
         <h2 className="section-title">Hamyonlar va oylik limitlar</h2>

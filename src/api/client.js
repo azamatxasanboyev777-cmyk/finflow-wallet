@@ -111,4 +111,8 @@ export const api = {
   getAnalytics() {
     return request("/api/analytics");
   },
+
+  getLastWithdrawal() {
+    return request("/api/last-withdrawal");
+  },
 };

@@ -1,4 +1,4 @@
-import { Download, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Download, MapPin, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { EmptyState, ErrorState, LoadingState } from "../components/StateViews";
 import {
   EXPENSE_CATEGORIES,
@@ -154,6 +154,7 @@ export default function TransactionsPage({
                     <th>Hamyon</th>
                     <th>Tur</th>
                     <th>Kategoriya</th>
+                    <th>Joylashuv</th>
                     <th>Izoh</th>
                     <th>Summa</th>
                     <th style={{ textAlign: "right" }}>Amallar</th>
@@ -174,6 +175,25 @@ export default function TransactionsPage({
                         </span>
                       </td>
                       <td style={{ fontWeight: 600 }}>{tx.category}</td>
+                      <td>
+                        {tx.location_name ? (
+                          tx.map_url ? (
+                            <a
+                              href={tx.map_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="location-link"
+                            >
+                              <MapPin size={13} />
+                              <span>{tx.location_name}</span>
+                            </a>
+                          ) : (
+                            <span>{tx.location_name}</span>
+                          )
+                        ) : (
+                          <span style={{ color: "var(--text-muted)" }}>—</span>
+                        )}
+                      </td>
                       <td style={{ color: "var(--text-muted)" }}>{tx.description || "—"}</td>
                       <td className={tx.type === "income" ? "amount-income" : "amount-expense"}>
                         {tx.type === "income" ? "+" : "-"}
@@ -213,6 +233,23 @@ export default function TransactionsPage({
                     <div style={{ fontSize: "0.8rem", color: "var(--text-muted)" }}>
                       {tx.account_name} · {tx.occurred_at}
                     </div>
+                    {tx.location_name && (
+                      <div style={{ fontSize: "0.8rem", marginTop: 4 }}>
+                        {tx.map_url ? (
+                          <a
+                            href={tx.map_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="location-link"
+                          >
+                            <MapPin size={12} />
+                            <span>{tx.location_name}</span>
+                          </a>
+                        ) : (
+                          <span>📍 {tx.location_name}</span>
+                        )}
+                      </div>
+                    )}
                     {tx.description && (
                       <div style={{ fontSize: "0.82rem", marginTop: 4, color: "var(--text-muted)" }}>
                         {tx.description}

@@ -149,6 +149,49 @@ export function validateAccountUpdate(body) {
   return updates;
 }
 
+function validateLocationFields(body, fallback = {}) {
+  const locationName =
+    body.location_name !== undefined
+      ? typeof body.location_name === "string"
+        ? body.location_name.trim().slice(0, 120)
+        : ""
+      : fallback.location_name ?? "";
+
+  const hasLat = body.latitude !== undefined && body.latitude !== null && body.latitude !== "";
+  const hasLng = body.longitude !== undefined && body.longitude !== null && body.longitude !== "";
+
+  if (hasLat !== hasLng) {
+    throw new HttpError(
+      "Joylashuv koordinatalari (latitude va longitude) ikkalasi ham birga yuborilishi kerak",
+      400
+    );
+  }
+
+  let latitude =
+    body.latitude === null || body.latitude === ""
+      ? null
+      : fallback.latitude ?? null;
+  let longitude =
+    body.longitude === null || body.longitude === ""
+      ? null
+      : fallback.longitude ?? null;
+
+  if (hasLat && hasLng) {
+    const lat = Number(body.latitude);
+    const lng = Number(body.longitude);
+    if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+      throw new HttpError("Kenglik (latitude) -90 dan 90 gacha bo'lishi kerak", 400);
+    }
+    if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+      throw new HttpError("Uzunlik (longitude) -180 dan 180 gacha bo'lishi kerak", 400);
+    }
+    latitude = Math.round(lat * 1000000) / 1000000;
+    longitude = Math.round(lng * 1000000) / 1000000;
+  }
+
+  return { locationName, latitude, longitude };
+}
+
 export function validateTransactionCreate(body) {
   const accountId = parsePositiveInt(body.account_id, "Hamyon (account_id)");
 
@@ -166,8 +209,9 @@ export function validateTransactionCreate(body) {
   const description =
     typeof body.description === "string" ? body.description.trim().slice(0, 200) : "";
   const occurredAt = normalizeDate(body.occurred_at);
+  const location = validateLocationFields(body);
 
-  return { accountId, type, category, amount, description, occurredAt };
+  return { accountId, type, category, amount, description, occurredAt, ...location };
 }
 
 export function validateTransactionUpdate(body, existing) {
@@ -213,7 +257,9 @@ export function validateTransactionUpdate(body, existing) {
       ? normalizeDate(body.occurred_at)
       : String(existing.occurred_at).slice(0, 10);
 
-  return { accountId, type, category, amount, description, occurredAt };
+  const location = validateLocationFields(body, existing);
+
+  return { accountId, type, category, amount, description, occurredAt, ...location };
 }
 
 export function validateTransferInput(body) {

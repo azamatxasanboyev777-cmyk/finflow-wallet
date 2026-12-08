@@ -102,7 +102,8 @@ Barcha javoblar JSON formatida qaytadi. Xatolik yuz berganda tegishli HTTP statu
 - `PATCH /api/transactions/:id` — Tranzaksiyani tahrirlash va balansni atomar qayta hisoblash
 - `DELETE /api/transactions/:id` — Tranzaksiyani o‘chirish va balansni qayta hisoblash
 
-### O‘tkazmalar va Tahlil
+### O‘tkazmalar, Oxirgi Chiqim Joylashuvi va Tahlil
 - `POST /api/transfers` — Hamyondan hamyonga atomar o‘tkazma (`201 Created`)
   - Body: `{ "from_account_id": 1, "to_account_id": 3, "amount": 250000, "description": "Jamg'arma" }`
+- `GET /api/last-withdrawal` — Oxirgi marta qayerda pul yechilgani (`location_name`, `latitude`, `longitude`, `map_url`, `embed_url`)
 - `GET /api/analytics` — Kategoriyalar va so‘nggi 14 kunlik pul oqimi tahlili

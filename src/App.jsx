@@ -36,6 +36,7 @@ export default function App() {
     net_flow: 0,
   });
   const [analytics, setAnalytics] = useState(null);
+  const [lastWithdrawal, setLastWithdrawal] = useState(null);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
 
   const [loading, setLoading] = useState(true);
@@ -81,16 +82,18 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const [accRes, txRes, anaRes] = await Promise.all([
+      const [accRes, txRes, anaRes, lastRes] = await Promise.all([
         api.getAccounts(),
         api.getTransactions(filters),
         api.getAnalytics(),
+        api.getLastWithdrawal(),
       ]);
       setAccounts(accRes.accounts);
       setTotalBalance(accRes.total_balance);
       setTransactions(txRes.transactions);
       setTxSummary(txRes.summary);
       setAnalytics(anaRes);
+      setLastWithdrawal(lastRes.last_withdrawal);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -130,6 +133,7 @@ export default function App() {
     setAccounts([]);
     setTransactions([]);
     setAnalytics(null);
+    setLastWithdrawal(null);
     setTotalBalance(0);
     setPage("dashboard");
   }
@@ -238,6 +242,7 @@ export default function App() {
             totalBalance={totalBalance}
             transactions={transactions}
             analytics={analytics}
+            lastWithdrawal={lastWithdrawal}
             loading={loading}
             error={error}
             onRetry={loadCoreData}

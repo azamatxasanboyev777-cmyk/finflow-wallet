@@ -23,6 +23,9 @@ const TX_SELECT = `
     t.category,
     t.amount,
     t.description,
+    t.location_name,
+    t.latitude,
+    t.longitude,
     t.occurred_at,
     t.created_at
   FROM transactions t
@@ -76,7 +79,7 @@ export default async (req, context) => {
       if (search) {
         params.push(`%${search}%`);
         conditions.push(
-          `(t.category ILIKE $${params.length} OR t.description ILIKE $${params.length} OR a.name ILIKE $${params.length})`
+          `(t.category ILIKE $${params.length} OR t.description ILIKE $${params.length} OR t.location_name ILIKE $${params.length} OR a.name ILIKE $${params.length})`
         );
       }
       if (type) {
@@ -161,10 +164,20 @@ export default async (req, context) => {
         ]);
 
         const insertRes = await client.query(
-          `INSERT INTO transactions (account_id, type, category, amount, description, occurred_at)
-           VALUES ($1, $2, $3, $4, $5, $6)
+          `INSERT INTO transactions (account_id, type, category, amount, description, location_name, latitude, longitude, occurred_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
            RETURNING id`,
-          [data.accountId, data.type, data.category, data.amount, data.description, data.occurredAt]
+          [
+            data.accountId,
+            data.type,
+            data.category,
+            data.amount,
+            data.description,
+            data.locationName,
+            data.latitude,
+            data.longitude,
+            data.occurredAt,
+          ]
         );
 
         const created = await fetchTransactionById(client, insertRes.rows[0].id, userId);
@@ -238,9 +251,20 @@ export default async (req, context) => {
 
         await client.query(
           `UPDATE transactions
-           SET account_id = $1, type = $2, category = $3, amount = $4, description = $5, occurred_at = $6
-           WHERE id = $7`,
-          [next.accountId, next.type, next.category, next.amount, next.description, next.occurredAt, id]
+           SET account_id = $1, type = $2, category = $3, amount = $4, description = $5, location_name = $6, latitude = $7, longitude = $8, occurred_at = $9
+           WHERE id = $10`,
+          [
+            next.accountId,
+            next.type,
+            next.category,
+            next.amount,
+            next.description,
+            next.locationName,
+            next.latitude,
+            next.longitude,
+            next.occurredAt,
+            id,
+          ]
         );
 
         const updated = await fetchTransactionById(client, id, userId);

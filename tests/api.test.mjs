@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { buildMapLinks } from "../server/db.mjs";
 import { HttpError, parsePositiveInt } from "../server/http.mjs";
 import {
   normalizeUzPhone,
@@ -149,4 +150,55 @@ test("validateTransferInput forbids same-account transfers", () => {
   });
   assert.equal(valid.fromAccountId, 1);
   assert.equal(valid.toAccountId, 2);
+});
+
+
+test("validateTransactionCreate validates optional location coordinates", () => {
+  const tx = validateTransactionCreate({
+    account_id: 1,
+    type: "expense",
+    category: "Oziq-ovqat",
+    amount: 45000,
+    location_name: "Korzinka Chilonzor",
+    latitude: 41.2858,
+    longitude: 69.2036,
+  });
+  assert.equal(tx.locationName, "Korzinka Chilonzor");
+  assert.equal(tx.latitude, 41.2858);
+  assert.equal(tx.longitude, 69.2036);
+
+  assert.throws(
+    () =>
+      validateTransactionCreate({
+        account_id: 1,
+        type: "expense",
+        category: "Oziq-ovqat",
+        amount: 45000,
+        latitude: 41.2858,
+      }),
+    HttpError
+  );
+
+  assert.throws(
+    () =>
+      validateTransactionCreate({
+        account_id: 1,
+        type: "expense",
+        category: "Oziq-ovqat",
+        amount: 45000,
+        latitude: 120,
+        longitude: 69.2,
+      }),
+    HttpError
+  );
+});
+
+test("buildMapLinks generates Google Maps and OpenStreetMap embed URLs", () => {
+  const withCoords = buildMapLinks("Tashkent City", 41.3167, 69.2484);
+  assert.equal(withCoords.map_url, "https://www.google.com/maps?q=41.3167,69.2484");
+  assert.ok(withCoords.embed_url.includes("openstreetmap.org/export/embed.html"));
+
+  const nameOnly = buildMapLinks("Chorsu bozori", null, null);
+  assert.ok(nameOnly.map_url.includes("Chorsu"));
+  assert.equal(nameOnly.embed_url, null);
 });

@@ -23,6 +23,14 @@ export const INCOME_CATEGORIES = [
   "Boshqa",
 ];
 
+export const PRESET_LOCATIONS = [
+  { name: "Tashkent City Park", latitude: 41.3167, longitude: 69.2484 },
+  { name: "Korzinka Chilonzor", latitude: 41.2858, longitude: 69.2036 },
+  { name: "Amir Temur xiyoboni", latitude: 41.3111, longitude: 69.2797 },
+  { name: "Samarqand Darvoza", latitude: 41.3175, longitude: 69.2297 },
+  { name: "Chorsu bozori", latitude: 41.3266, longitude: 69.2345 },
+];
+
 export const ACCOUNT_COLORS = [
   "#10b981",
   "#3b82f6",
@@ -41,7 +49,17 @@ export function formatMoney(amount, currency = "UZS") {
 }
 
 export function exportTransactionsToCSV(transactions) {
-  const headers = ["ID", "Sana", "Hamyon", "Tur", "Kategoriya", "Summa", "Izoh"];
+  const headers = [
+    "ID",
+    "Sana",
+    "Hamyon",
+    "Tur",
+    "Kategoriya",
+    "Summa",
+    "Joylashuv",
+    "Koordinata",
+    "Izoh",
+  ];
   const escape = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
   const rows = transactions.map((tx) =>
     [
@@ -51,6 +69,10 @@ export function exportTransactionsToCSV(transactions) {
       tx.type === "income" ? "Kirim" : "Chiqim",
       tx.category,
       tx.amount,
+      tx.location_name || "",
+      tx.latitude !== null && tx.longitude !== null
+        ? `${tx.latitude}, ${tx.longitude}`
+        : "",
       tx.description,
     ]
       .map(escape)
