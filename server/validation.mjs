@@ -279,3 +279,60 @@ export function validateTransferInput(body) {
 
   return { fromAccountId, toAccountId, amount, description, occurredAt };
 }
+
+
+export function validateGoalCreate(body) {
+  const title = typeof body.title === "string" ? body.title.trim() : "";
+  if (title.length < 2 || title.length > 80) {
+    throw new HttpError("Maqsad nomi 2 dan 80 tagacha belgidan iborat bo'lishi kerak", 400);
+  }
+
+  const targetAmount = parsePositiveNumber(body.target_amount, "Maqsad summasi");
+  const savedAmount = parseNonNegativeNumber(body.saved_amount, "Boshlang'ich jamg'arma");
+
+  let deadline = null;
+  if (body.deadline !== undefined && body.deadline !== null && body.deadline !== "") {
+    deadline = normalizeDate(body.deadline);
+  }
+
+  const color =
+    typeof body.color === "string" && HEX_COLOR_RE.test(body.color.trim())
+      ? body.color.trim()
+      : "#10b981";
+
+  return { title, targetAmount, savedAmount, deadline, color };
+}
+
+export function validateGoalContribute(body) {
+  const accountId = parsePositiveInt(body.account_id, "Hamyon (account_id)");
+  const amount = parsePositiveNumber(body.amount, "Ajratiladigan summa");
+  return { accountId, amount };
+}
+
+export function validateMobilePay(body) {
+  const accountId = parsePositiveInt(body.account_id, "To'lov kartasi/hamyoni");
+  const merchant = typeof body.merchant === "string" ? body.merchant.trim() : "";
+  if (merchant.length < 2 || merchant.length > 80) {
+    throw new HttpError("Savdo nuqtasi (merchant) nomi kamida 2 ta belgi bo'lishi kerak", 400);
+  }
+
+  const amount = parsePositiveNumber(body.amount, "To'lov summasi");
+  const category =
+    typeof body.category === "string" && body.category.trim().length >= 2
+      ? body.category.trim().slice(0, 40)
+      : "Xarid (FinFlow Pay)";
+  const paymentMethod =
+    body.payment_method === "QR" ? "QR" : "NFC";
+  const pin = typeof body.pin === "string" ? body.pin.trim() : "";
+  if (pin.length < 4) {
+    throw new HttpError("To'lovni tasdiqlash uchun xavfsizlik paroli/PIN ni kiriting", 400);
+  }
+
+  const location = validateLocationFields({
+    location_name: body.location_name || merchant,
+    latitude: body.latitude,
+    longitude: body.longitude,
+  });
+
+  return { accountId, merchant, amount, category, paymentMethod, pin, ...location };
+}

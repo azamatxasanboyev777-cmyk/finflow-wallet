@@ -7,6 +7,9 @@ import {
   validateAccountCreate,
   validateAccountUpdate,
   validateAuthInput,
+  validateGoalContribute,
+  validateGoalCreate,
+  validateMobilePay,
   validateTransactionCreate,
   validateTransferInput,
 } from "../server/validation.mjs";
@@ -201,4 +204,50 @@ test("buildMapLinks generates Google Maps and OpenStreetMap embed URLs", () => {
   const nameOnly = buildMapLinks("Chorsu bozori", null, null);
   assert.ok(nameOnly.map_url.includes("Chorsu"));
   assert.equal(nameOnly.embed_url, null);
+});
+
+
+test("validateGoalCreate and validateGoalContribute enforce positive amounts", () => {
+  const goal = validateGoalCreate({
+    title: "Noutbuk uchun",
+    target_amount: 12000000,
+    saved_amount: 500000,
+  });
+  assert.equal(goal.title, "Noutbuk uchun");
+  assert.equal(goal.targetAmount, 12000000);
+
+  assert.throws(
+    () => validateGoalCreate({ title: "A", target_amount: 1000 }),
+    HttpError
+  );
+  assert.throws(
+    () => validateGoalContribute({ account_id: 1, amount: 0 }),
+    HttpError
+  );
+});
+
+test("validateMobilePay requires merchant, amount, account, and security PIN", () => {
+  const pay = validateMobilePay({
+    account_id: 1,
+    merchant: "Korzinka",
+    amount: 85000,
+    payment_method: "NFC",
+    pin: "1234",
+    latitude: 41.2858,
+    longitude: 69.2036,
+  });
+  assert.equal(pay.merchant, "Korzinka");
+  assert.equal(pay.paymentMethod, "NFC");
+  assert.equal(pay.locationName, "Korzinka");
+
+  assert.throws(
+    () =>
+      validateMobilePay({
+        account_id: 1,
+        merchant: "Korzinka",
+        amount: 85000,
+        pin: "12",
+      }),
+    HttpError
+  );
 });

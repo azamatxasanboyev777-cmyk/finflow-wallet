@@ -82,3 +82,27 @@ export function formatTransaction(row) {
     created_at: row.created_at,
   };
 }
+
+
+export function formatGoal(row) {
+  const targetAmount = Number(row.target_amount ?? 0);
+  const savedAmount = Number(row.saved_amount ?? 0);
+  const progressPct =
+    targetAmount > 0
+      ? Math.min(Math.round((savedAmount / targetAmount) * 1000) / 10, 100)
+      : 0;
+  const remainingAmount = Math.max(Math.round((targetAmount - savedAmount) * 100) / 100, 0);
+
+  return {
+    id: Number(row.id),
+    title: row.title,
+    target_amount: targetAmount,
+    saved_amount: savedAmount,
+    remaining_amount: remainingAmount,
+    progress_pct: progressPct,
+    completed: targetAmount > 0 && savedAmount >= targetAmount,
+    deadline: row.deadline ? String(row.deadline).slice(0, 10) : null,
+    color: row.color || "#10b981",
+    created_at: row.created_at,
+  };
+}

@@ -115,4 +115,33 @@ export const api = {
   getLastWithdrawal() {
     return request("/api/last-withdrawal");
   },
+
+  getGoals() {
+    return request("/api/goals");
+  },
+
+  createGoal(payload) {
+    return request("/api/goals", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  deleteGoal(id) {
+    return request(`/api/goals/${id}`, { method: "DELETE" });
+  },
+
+  contributeGoal(id, payload) {
+    return request(`/api/goals/${id}/contribute`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  mobilePay(payload) {
+    return request("/api/pay", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
 };

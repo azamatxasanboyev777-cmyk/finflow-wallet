@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "./api/client";
 import AccountModal from "./components/AccountModal";
+import FinFlowPayModal from "./components/FinFlowPayModal";
+import { ContributeGoalModal, CreateGoalModal } from "./components/GoalModals";
 import Navbar from "./components/Navbar";
 import { LoadingState } from "./components/StateViews";
 import TransactionModal from "./components/TransactionModal";
 import TransferModal from "./components/TransferModal";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import DashboardPage from "./pages/DashboardPage";
+import GoalsPage from "./pages/GoalsPage";
 import TransactionsPage from "./pages/TransactionsPage";
 import WelcomeAuthPage from "./pages/WelcomeAuthPage";
 
@@ -37,6 +40,12 @@ export default function App() {
   });
   const [analytics, setAnalytics] = useState(null);
   const [lastWithdrawal, setLastWithdrawal] = useState(null);
+  const [goals, setGoals] = useState([]);
+  const [goalsSummary, setGoalsSummary] = useState({
+    count: 0,
+    total_saved: 0,
+    total_target: 0,
+  });
   const [filters, setFilters] = useState(INITIAL_FILTERS);
 
   const [loading, setLoading] = useState(true);
@@ -47,6 +56,9 @@ export default function App() {
   const [accountModal, setAccountModal] = useState(null);
   const [txModal, setTxModal] = useState(null);
   const [transferOpen, setTransferOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+  const [createGoalOpen, setCreateGoalOpen] = useState(false);
+  const [contributeGoal, setContributeGoal] = useState(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -82,11 +94,12 @@ export default function App() {
     setLoading(true);
     setError("");
     try {
-      const [accRes, txRes, anaRes, lastRes] = await Promise.all([
+      const [accRes, txRes, anaRes, lastRes, goalRes] = await Promise.all([
         api.getAccounts(),
         api.getTransactions(filters),
         api.getAnalytics(),
         api.getLastWithdrawal(),
+        api.getGoals(),
       ]);
       setAccounts(accRes.accounts);
       setTotalBalance(accRes.total_balance);
@@ -94,6 +107,8 @@ export default function App() {
       setTxSummary(txRes.summary);
       setAnalytics(anaRes);
       setLastWithdrawal(lastRes.last_withdrawal);
+      setGoals(goalRes.goals);
+      setGoalsSummary(goalRes.summary);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -134,6 +149,7 @@ export default function App() {
     setTransactions([]);
     setAnalytics(null);
     setLastWithdrawal(null);
+    setGoals([]);
     setTotalBalance(0);
     setPage("dashboard");
   }
@@ -204,6 +220,37 @@ export default function App() {
     await loadCoreData();
   }
 
+  async function handleCreateGoal(payload) {
+    await api.createGoal(payload);
+    showToast("Yangi jamg'arma maqsadi yaratildi");
+    await loadCoreData();
+  }
+
+  async function handleContributeGoal(goalId, payload) {
+    await api.contributeGoal(goalId, payload);
+    showToast("Jamg'armaga mablag' ajratildi!");
+    await loadCoreData();
+  }
+
+  async function handleDeleteGoal(goal) {
+    const confirmed = window.confirm(`"${goal.title}" maqsadini o'chirasizmi?`);
+    if (!confirmed) return;
+    try {
+      await api.deleteGoal(goal.id);
+      showToast("Maqsad o'chirildi");
+      await loadCoreData();
+    } catch (err) {
+      window.alert(err.message);
+    }
+  }
+
+  async function handleMobilePay(payload) {
+    const res = await api.mobilePay(payload);
+    showToast("FinFlow Pay orqali to'lov amalga oshirildi!");
+    await loadCoreData();
+    return res;
+  }
+
   if (authChecking) {
     return (
       <div className="container">
@@ -229,6 +276,7 @@ export default function App() {
         onNavigate={setPage}
         onOpenNewTx={() => setTxModal({})}
         onOpenTransfer={() => setTransferOpen(true)}
+        onOpenPay={() => setPayOpen(true)}
         theme={theme}
         onToggleTheme={toggleTheme}
         user={user}
@@ -251,6 +299,7 @@ export default function App() {
             onDeleteAccount={handleDeleteAccount}
             onOpenNewTx={() => setTxModal({})}
             onEditTx={(tx) => setTxModal(tx)}
+            onOpenPay={() => setPayOpen(true)}
             onGoTransactions={() => setPage("transactions")}
           />
         )}
@@ -269,6 +318,19 @@ export default function App() {
             onOpenNewTx={() => setTxModal({})}
             onEditTx={(tx) => setTxModal(tx)}
             onDeleteTx={handleDeleteTx}
+          />
+        )}
+
+        {page === "goals" && (
+          <GoalsPage
+            goals={goals}
+            summary={goalsSummary}
+            loading={loading}
+            error={error}
+            onRetry={loadCoreData}
+            onOpenNewGoal={() => setCreateGoalOpen(true)}
+            onContributeGoal={(goal) => setContributeGoal(goal)}
+            onDeleteGoal={handleDeleteGoal}
           />
         )}
 
@@ -305,6 +367,31 @@ export default function App() {
           accounts={accounts}
           onClose={() => setTransferOpen(false)}
           onTransfer={handleTransfer}
+        />
+      )}
+
+      {payOpen && (
+        <FinFlowPayModal
+          accounts={accounts}
+          user={user}
+          onClose={() => setPayOpen(false)}
+          onPay={handleMobilePay}
+        />
+      )}
+
+      {createGoalOpen && (
+        <CreateGoalModal
+          onClose={() => setCreateGoalOpen(false)}
+          onSave={handleCreateGoal}
+        />
+      )}
+
+      {contributeGoal && (
+        <ContributeGoalModal
+          goal={contributeGoal}
+          accounts={accounts}
+          onClose={() => setContributeGoal(null)}
+          onContribute={handleContributeGoal}
         />
       )}
 

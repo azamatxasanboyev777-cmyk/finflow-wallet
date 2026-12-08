@@ -4,9 +4,11 @@ import {
   LayoutDashboard,
   LogOut,
   Moon,
+  PiggyBank,
   Plus,
   ReceiptText,
   ShieldCheck,
+  Smartphone,
   Sun,
   Wallet,
 } from "lucide-react";
@@ -14,6 +16,7 @@ import {
 const TABS = [
   { id: "dashboard", label: "Bosh sahifa", icon: LayoutDashboard },
   { id: "transactions", label: "Tranzaksiyalar", icon: ReceiptText },
+  { id: "goals", label: "Maqsadlar", icon: PiggyBank },
   { id: "analytics", label: "Tahlil", icon: BarChart3 },
 ];
 
@@ -22,6 +25,7 @@ export default function Navbar({
   onNavigate,
   onOpenNewTx,
   onOpenTransfer,
+  onOpenPay,
   theme,
   onToggleTheme,
   user,
@@ -70,6 +74,16 @@ export default function Navbar({
             aria-label="Mavzuni almashtirish"
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-pay btn-sm"
+            onClick={onOpenPay}
+            title="Telefon orqali tezkor NFC/QR to'lov"
+          >
+            <Smartphone size={15} />
+            <span>FinFlow Pay</span>
           </button>
 
           <button

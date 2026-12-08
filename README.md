@@ -102,8 +102,13 @@ Barcha javoblar JSON formatida qaytadi. Xatolik yuz berganda tegishli HTTP statu
 - `PATCH /api/transactions/:id` — Tranzaksiyani tahrirlash va balansni atomar qayta hisoblash
 - `DELETE /api/transactions/:id` — Tranzaksiyani o‘chirish va balansni qayta hisoblash
 
-### O‘tkazmalar, Oxirgi Chiqim Joylashuvi va Tahlil
+### O‘tkazmalar, Maqsadli Jamg‘arma, FinFlow Pay va Tahlil
 - `POST /api/transfers` — Hamyondan hamyonga atomar o‘tkazma (`201 Created`)
   - Body: `{ "from_account_id": 1, "to_account_id": 3, "amount": 250000, "description": "Jamg'arma" }`
+- `GET /api/goals` — Foydalanuvchining maqsadli jamg‘armalari (`savings_goals`)
+- `POST /api/goals` — Yangi maqsadli jamg‘arma yaratish (`201 Created`)
+- `POST /api/goals/:id/contribute` — Hamyondan maqsadli jamg‘armaga atomar pul ajratish (`201 Created`)
+- `DELETE /api/goals/:id` — Maqsadni o‘chirish
+- `POST /api/pay` — Telefon orqali tezkor NFC/QR to‘lov (**FinFlow Pay**): serverda parol/PIN tekshiriladi, balans atomar yechiladi va joylashuv bilan saqlanadi (`201 Created`)
 - `GET /api/last-withdrawal` — Oxirgi marta qayerda pul yechilgani (`location_name`, `latitude`, `longitude`, `map_url`, `embed_url`)
 - `GET /api/analytics` — Kategoriyalar va so‘nggi 14 kunlik pul oqimi tahlili

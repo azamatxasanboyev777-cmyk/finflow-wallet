@@ -4,6 +4,7 @@ import {
   CreditCard,
   Pencil,
   Plus,
+  Smartphone,
   Trash2,
   TrendingUp,
   Wallet,
@@ -26,6 +27,7 @@ export default function DashboardPage({
   onDeleteAccount,
   onOpenNewTx,
   onEditTx,
+  onOpenPay,
   onGoTransactions,
 }) {
   if (loading) {
@@ -48,10 +50,16 @@ export default function DashboardPage({
             Hamyonlar balansi, oylik limitlar va so‘nggi operatsiyalar bir joyda
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={onOpenNewAccount}>
-          <Plus size={16} />
-          Yangi hamyon
-        </button>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-pay" onClick={onOpenPay}>
+            <Smartphone size={16} />
+            FinFlow Pay
+          </button>
+          <button type="button" className="btn btn-primary" onClick={onOpenNewAccount}>
+            <Plus size={16} />
+            Yangi hamyon
+          </button>
+        </div>
       </div>
 
       <section className="stats-grid">
